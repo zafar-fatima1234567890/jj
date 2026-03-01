@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Poppins', sans-serif;
+            padding-top: 80px; 
+            color: #fff;
+            overflow-x: hidden; /* Mobile side scroll hatane ke liye */
+        }
+
+        :root {
+            --gold: #D4AF37;
+            --gold-hover: #b5952f;
+        }
+
+        /* --- NAVBAR STYLES --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000; 
+            transition: all 0.4s ease;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .navbar.scrolled {
+            padding: 1rem 5%;
+            background: #000000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        /* --- LOGO --- */
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            z-index: 1002; /* Logo ko menu ke upar rakhne ke liye */
+        }
+        .logo span { color: #D4AF37; }
+
+        /* --- NAVIGATION LINKS --- */
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 400;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -5px;
+            left: 0;
+            background-color: #D4AF37;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links li a:hover { color: #D4AF37; }
+        .nav-links li a:hover::after { width: 100%; }
+
+        /* --- ICONS --- */
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            z-index: 1002;
+        }
+
+        .nav-icons i {
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .nav-icons i:hover { color: #D4AF37; }
+
+        .cart-icon { position: relative; }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #D4AF37;
+            color: #000;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        /* --- HAMBURGER MENU (Mobile Default Hidden) --- */
+        .hamburger { display: none; cursor: pointer; z-index: 1003; }
+        .bar {
+            display: block;
+            width: 25px;
+            height: 2px;
+            margin: 5px auto;
+            background-color: #fff;
+            transition: all 0.3s ease-in-out;
+        }
+        /* --- HERO SECTION --- */
+        .about-hero {
+            height: 85vh; /* Taller hero */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Zoom Animation Background */
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            animation: zoomEffect 20s infinite alternate;
+            z-index: 1;
+        }
+        @keyframes zoomEffect { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+
+        .hero-content { position: relative; z-index: 2; max-width: 800px; padding: 0 20px; }
+        .hero-subtitle {
+            font-size: 0.9rem; text-transform: uppercase; letter-spacing: 4px; color: var(--gold);
+            margin-bottom: 1.5rem; display: block; font-weight: 600;
+        }
+        .hero-title {
+            font-size: 4.5rem; line-height: 1.1; margin-bottom: 2rem;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            animation: bounce 2s infinite; z-index: 2; color: rgba(255,255,255,0.5); font-size: 1.5rem;
+        }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);} 40% {transform: translateX(-50%) translateY(-10px);} 60% {transform: translateX(-50%) translateY(-5px);} }
+
+        /* --- SECTION DECORATOR --- */
+        .section-padding { padding: 6rem 10%; max-width: 1400px; margin: 0 auto; }
+        .divider {
+            text-align: center; margin-bottom: 4rem; color: var(--gold); font-size: 1.5rem; letter-spacing: 5px;
+        }
+
+        .section-header { text-align: center; margin-bottom: 5rem; }
+        .section-header h2 { font-size: 3rem; margin-bottom: 1rem; position: relative; display: inline-block; }
+        .section-header h2::after { content: ''; display: block; width: 60px; height: 3px; background: var(--gold); margin: 15px auto 0; }
+        .section-header p { color: var(--text-grey); max-width: 600px; margin: 0 auto; line-height: 1.8; }
+
+        /* --- BRAND STORY (ZIG ZAG) --- */
+        .story-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-bottom: 6rem;
+        }
+        .story-row.reverse { direction: rtl; } /* Swap order */
+        .story-row.reverse .story-text { direction: ltr; } /* Keep text LTR */
+
+        .story-img-box {
+            position: relative; overflow: hidden; border-radius: 4px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+        .story-img-box img { width: 100%; display: block; transition: 0.6s ease; }
+        .story-row:hover .story-img-box img { transform: scale(1.05); }
+
+        .story-text h3 { font-size: 2.2rem; margin-bottom: 1.5rem; line-height: 1.3; }
+        .story-text p { color: var(--text-grey); line-height: 1.9; margin-bottom: 1.5rem; font-size: 1rem; }
+        
+        /* Floating Quote Box */
+        .quote-box {
+            border-left: 3px solid var(--gold); padding-left: 20px; margin-top: 2rem;
+            font-style: italic; font-family: 'Playfair Display', serif; color: #fff; font-size: 1.2rem;
+        }
+
+        /* --- CRAFTSMANSHIP (TIMELINE) --- */
+        .process-section { background-color: #080808; position: relative; }
+        /* Vertical Line */
+        .process-section::before {
+            content: ''; position: absolute; top: 0; bottom: 0; left: 50%;
+            width: 1px; background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+            transform: translateX(-50%); z-index: 1;
+        }
+
+        .process-grid { display: flex; flex-direction: column; gap: 4rem; position: relative; z-index: 2; }
+        .process-item {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+        }
+        .process-item:nth-child(even) { direction: rtl; }
+        .process-item:nth-child(even) .process-content { direction: ltr; text-align: right; }
+        
+        .process-number {
+            font-family: 'Playfair Display', serif; font-size: 4rem; color: rgba(212, 175, 55, 0.15);
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            font-weight: 700; z-index: -1;
+        }
+
+        .process-content h3 { font-size: 1.8rem; margin-bottom: 1rem; color: var(--gold); }
+        .process-content p { color: var(--text-grey); line-height: 1.7; }
+
+        /* --- TEAM SECTION --- */
+        .team-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px;
+        }
+        .team-card {
+            position: relative; overflow: hidden; group: cursor; cursor: pointer;
+        }
+        .team-img {
+            width: 100%; height: 400px; object-fit: cover;
+            filter: grayscale(100%); transition: 0.5s ease;
+        }
+        .team-card:hover .team-img { filter: grayscale(0%); transform: scale(1.03); }
+        
+        .team-info {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 20px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            transform: translateY(20px); opacity: 0; transition: 0.4s ease;
+        }
+        .team-card:hover .team-info { transform: translateY(0); opacity: 1; }
+        .team-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--gold); }
+        .team-role { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
+
+        /* --- AWARDS --- */
+        .awards-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;
+        }
+        .award-card {
+            border: 1px solid #222; background: #0f0f0f; padding: 2.5rem;
+            position: relative; transition: 0.3s; overflow: hidden;
+        }
+        .award-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 0;
+            background: var(--gold); transition: 0.4s;
+        }
+        .award-card:hover { border-color: #333; transform: translateY(-5px); }
+        .award-card:hover::before { height: 100%; }
+        
+        .award-year { color: var(--text-grey); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 10px; display: block; }
+        .award-title { font-size: 1.4rem; margin-bottom: 20px; line-height: 1.3; }
+        .award-icon { font-size: 2rem; color: var(--gold); opacity: 0.5; }
+
+        /* --- FOOTER --- */
+         /* --- RESET --- */
+         * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #050505;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+        }
+
+        :root {
+            --gold: #D4AF37;
+            --text-grey: #888888;
+        }
+
+        /* --- FOOTER CONTAINER --- */
+        footer {
+            background-color: #000; /* Pure Black */
+            border-top: 1px solid #222; /* Subtle top line */
+            padding: 5rem 5% 1rem; /* Top padding large, bottom small */
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- GRID LAYOUT --- */
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.5fr; /* First and Last columns wider */
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        /* --- HEADINGS --- */
+        .footer-col h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Small Gold Underline */
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 30px;
+            height: 2px;
+            background-color: var(--gold);
+        }
+
+        /* --- LINKS STYLE --- */
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--text-grey);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        /* Hover Effect: Slide Right & Turn Gold */
+        .footer-links a:hover {
+            color: var(--gold);
+            padding-left: 8px;
+        }
+
+        /* --- COLUMN 1: BRAND & SOCIAL --- */
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: block;
+            text-decoration: none;
+        }
+        .footer-logo span { color: var(--gold); }
+
+        .brand-desc {
+            color: var(--text-grey);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            max-width: 300px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .social-icon:hover {
+            border-color: var(--gold);
+            background: var(--gold);
+            color: #000;
+            transform: translateY(-3px);
+        }
+
+        /* --- COLUMN 4: CONTACT & PAYMENT --- */
+        .contact-list {
+            list-style: none;
+        }
+
+        .contact-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: var(--text-grey);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .contact-list i {
+            color: var(--gold);
+            margin-top: 5px;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin-top: 2rem;
+            font-size: 2rem;
+            color: #333; /* Dark grey by default */
+        }
+
+        .payment-methods i {
+            transition: 0.3s;
+            cursor: default;
+        }
+
+        .payment-methods i:hover {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        /* --- FOOTER BOTTOM --- */
+        .footer-bottom {
+            border-top: 1px solid #111;
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .footer-bottom a {
+            color: #555;
+            text-decoration: none;
+            margin-left: 20px;
+            transition: 0.3s;
+        }
+        .footer-bottom a:hover { color: var(--gold); }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 992px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1fr; /* 2 columns on tablet */
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid {
+                grid-template-columns: 1fr; /* 1 column on mobile */
+                gap: 2.5rem;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-bottom a { margin: 0 10px; }
+        }
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .hero-title { font-size: 3rem; }
+            .story-row, .process-item { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+            .story-row.reverse, .process-item:nth-child(even) { direction: ltr; }
+            .process-item:nth-child(even) .process-content { text-align: center; }
+            .process-section::before { display: none; }
+            .process-number { position: static; transform: none; margin-bottom: 10px; display: block; }
+            .quote-box { text-align: left; border-left: 3px solid var(--gold); padding-left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="logo">LUMIÈRE<span>.</span></a>
+
+        <ul class="nav-links">
+            <li><a href="#home" onclick="closeMenu()">Home</a></li>
+            <li><a href="shop.html" onclick="closeMenu()">shop</a></li>
+            <li><a href="about.html" onclick="closeMenu()">about</a></li>
+            <li><a href="#story" onclick="closeMenu()">Our Story</a></li>
+            <li><a href="contact.html" onclick="closeMenu()">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass" title="Search"></i>
+            <i class="fa-regular fa-user" title="Account"></i>
+            <div class="cart-icon">
+                <i class="fa-solid fa-bag-shopping" title="Cart"></i>
+                <span class="cart-count">2</span>
+            </div>
+        </div>
+
+        <div class="hamburger" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </nav>
+
+    <!-- CINEMATIC HERO -->
+    <section class="about-hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content reveal">
+            <span class="hero-subtitle">Est. 1985</span>
+            <h1 class="hero-title serif">The Art of <br><span class="gold-text">Timeless Beauty</span></h1>
+            <a href="#mission" style="color:#fff; text-decoration:none; border-bottom:1px solid #fff; padding-bottom:5px; font-size:0.9rem; text-transform:uppercase; letter-spacing:1px;">Discover Our Story</a>
+        </div>
+        <div class="scroll-indicator"><i class="fa-solid fa-chevron-down"></i></div>
+    </section>
+
+    <!-- MISSION / STORY (ZIG ZAG) -->
+    <section class="section-padding" id="mission">
+        <div class="divider">◆</div>
+        
+        <div class="section-header reveal">
+            <h2 class="serif">Our Heritage</h2>
+            <p>From a small workshop in Paris to a global symbol of luxury.</p>
+        </div>
+
+        <!-- Story 1 -->
+        <div class="story-row reveal">
+            <div class="story-text">
+                <h3 class="serif">Rooted in Passion</h3>
+                <p>
+                    Lumière was born from a simple belief: that jewellery should be as unique as the woman who wears it. Founded in 1985 by master craftsman Henri Lume, our atelier began with a singular focus on perfection.
+                </p>
+                <p>
+                    We don't just follow trends; we create heirlooms. Every curve, every setting, and every polish is a testament to decades of dedication.
+                </p>
+            </div>
+            <div class="story-img-box">
+                <img src="https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=800&q=80" alt="Craftsman">
+            </div>
+        </div>
+
+        <!-- Story 2 (Reverse) -->
+        <div class="story-row reverse reveal">
+            <div class="story-text">
+                <h3 class="serif">Ethical Elegance</h3>
+                <p>
+                    Beauty should never come at a cost. We are proud to be 100% conflict-free. Our gold is recycled, and our gemstones are sourced from mines that adhere to the strictest labor and environmental standards.
+                </p>
+                <div class="quote-box">
+                    "True luxury is knowing that your beauty supports a better world."
+                </div>
+            </div>
+            <div class="story-img-box">
+                <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=800&q=80" alt="Diamonds">
+            </div>
+        </div>
+    </section>
+
+    <!-- CRAFTSMANSHIP (TIMELINE) -->
+    <section class="section-padding process-section">
+        <div class="divider" style="color:#444;">◆</div>
+        <div class="section-header reveal">
+            <h2 class="serif">The Process</h2>
+            <p>A journey from sketch to masterpiece.</p>
+        </div>
+
+        <div class="process-grid">
+            <div class="process-item reveal">
+                <span class="process-number">01</span>
+                <div class="process-content">
+                    <h3 class="serif">Concept & Design</h3>
+                    <p>Every piece begins as a hand-drawn sketch. Our designers spend weeks perfecting the proportions, ensuring the play of light is maximized.</p>
+                </div>
+                <!-- Empty div for layout balance -->
+                <div></div>
+            </div>
+
+            <div class="process-item reveal">
+                <!-- Empty div -->
+                <div></div>
+                <div class="process-content">
+                    <h3 class="serif">Gemstone Selection</h3>
+                    <p>We travel to the source. Only the top 1% of gemstones make the cut. Our gemologists personally select stones for their clarity, color, and fire.</p>
+                </div>
+                <span class="process-number">02</span>
+            </div>
+
+            <div class="process-item reveal">
+                <span class="process-number">03</span>
+                <div class="process-content">
+                    <h3 class="serif">Master Crafting</h3>
+                    <p>Using techniques passed down through generations, our artisans work with precision. Metal is melted, shaped, and polished to reveal its final glory.</p>
+                </div>
+                <div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEAM SECTION -->
+    <section class="section-padding">
+        <div class="divider">◆</div>
+        <div class="section-header reveal">
+            <h2 class="serif">The Minds Behind</h2>
+            <p>Meet the visionaries defining modern luxury.</p>
+        </div>
+        
+        <div class="team-grid">
+            <div class="team-card reveal">
+                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80" alt="CEO" class="team-img">
+                <div class="team-info">
+                    <h3 class="team-name">Alexander Lumière</h3>
+                    <div class="team-role">Creative Director</div>
+                </div>
+            </div>
+            <div class="team-card reveal">
+                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80" alt="Designer" class="team-img">
+                <div class="team-info">
+                    <h3 class="team-name">Elena Rossi</h3>
+                    <div class="team-role">Head Designer</div>
+                </div>
+            </div>
+            <div class="team-card reveal">
+                <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80" alt="Gemologist" class="team-img">
+                <div class="team-info">
+                    <h3 class="team-name">James Chen</h3>
+                    <div class="team-role">Chief Gemologist</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AWARDS -->
+    <section class="section-padding" style="background-color: #080808;">
+        <div class="section-header reveal">
+            <h2 class="serif">Excellence Recognized</h2>
+        </div>
+        <div class="awards-grid">
+            <div class="award-card reveal">
+                <span class="award-year">2023</span>
+                <h3 class="award-title serif">Luxury Design of the Year</h3>
+                <i class="fa-solid fa-trophy award-icon"></i>
+            </div>
+            <div class="award-card reveal">
+                <span class="award-year">2022</span>
+                <h3 class="award-title serif">Sustainable Brand Award</h3>
+                <i class="fa-solid fa-leaf award-icon"></i>
+            </div>
+            <div class="award-card reveal">
+                <span class="award-year">2021</span>
+                <h3 class="award-title serif">Vogue Editor's Choice</h3>
+                <i class="fa-solid fa-star award-icon"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+                
+                <!-- Column 1: About Brand -->
+                <div class="footer-col">
+                    <a href="#" class="footer-logo">LUMIÈRE<span>.</span></a>
+                    <p class="brand-desc">
+                        Defining luxury through timeless design and exceptional craftsmanship. We create memories that last forever.
+                    </p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-pinterest-p"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                        <li><a href="#">Engagement Rings</a></li>
+                        <li><a href="#">Wedding Bands</a></li>
+                        <li><a href="#">Necklaces</a></li>
+                        <li><a href="#">Earrings</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Company -->
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                        <li><a href="#">Store Locator</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Contact & Payment -->
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-list">
+                        <li>
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>123 Luxury Lane,<br>Diamond District, NY 10012</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-phone"></i>
+                            <span>+1 (800) 555-0199</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>concierge@lumiere.com</span>
+                        </li>
+                    </ul>
+
+                    <!-- Payment Icons -->
+                    <div class="payment-methods">
+                        <i class="fa-brands fa-cc-visa" title="Visa"></i>
+                        <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>
+                        <i class="fa-brands fa-cc-amex" title="Amex"></i>
+                        <i class="fa-brands fa-cc-paypal" title="PayPal"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="footer-bottom">
+                <p>&copy; 2023 Lumière Jewellers. All Rights Reserved.</p>
+                <div>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Settings</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        // Scroll Reveal Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

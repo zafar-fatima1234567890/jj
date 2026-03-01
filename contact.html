@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Poppins', sans-serif;
+            padding-top: 80px; 
+            color: #fff;
+            overflow-x: hidden; /* Mobile side scroll hatane ke liye */
+        }
+
+        :root {
+            --gold: #D4AF37;
+            --gold-hover: #b5952f;
+        }
+
+        /* --- NAVBAR STYLES --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000; 
+            transition: all 0.4s ease;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .navbar.scrolled {
+            padding: 1rem 5%;
+            background: #000000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        /* --- LOGO --- */
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            z-index: 1002; /* Logo ko menu ke upar rakhne ke liye */
+        }
+        .logo span { color: #D4AF37; }
+
+        /* --- NAVIGATION LINKS --- */
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 400;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -5px;
+            left: 0;
+            background-color: #D4AF37;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links li a:hover { color: #D4AF37; }
+        .nav-links li a:hover::after { width: 100%; }
+
+        /* --- ICONS --- */
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            z-index: 1002;
+        }
+
+        .nav-icons i {
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .nav-icons i:hover { color: #D4AF37; }
+
+        .cart-icon { position: relative; }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #D4AF37;
+            color: #000;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        /* --- HAMBURGER MENU (Mobile Default Hidden) --- */
+        .hamburger { display: none; cursor: pointer; z-index: 1003; }
+        .bar {
+            display: block;
+            width: 25px;
+            height: 2px;
+            margin: 5px auto;
+            background-color: #fff;
+            transition: all 0.3s ease-in-out;
+        }
+        /* --- HERO TITLE --- */
+        .page-header {
+            text-align: center;
+            padding: 4rem 5% 2rem;
+        }
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .page-header p { color: var(--text-grey); }
+
+        /* --- CONTACT CONTAINER --- */
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto 5rem;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr; /* Left wider */
+            gap: 60px;
+        }
+
+        /* --- LEFT: CONTACT FORM --- */
+        .contact-form-wrapper {
+            background: var(--card-bg);
+            padding: 3rem;
+            border: 1px solid #222;
+            border-radius: 4px;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            color: #ccc;
+            letter-spacing: 1px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 15px;
+            background: #050505;
+            border: 1px solid #333;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+        }
+
+        .form-textarea { resize: vertical; min-height: 150px; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--gold);
+            color: #000;
+            border: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .submit-btn:hover { background: #fff; }
+
+        /* --- RIGHT: INFO & MAP --- */
+        .info-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-left: 3px solid var(--gold);
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .info-icon {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-top: 5px;
+        }
+
+        .info-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        .info-text p { color: var(--text-grey); font-size: 0.9rem; line-height: 1.6; }
+
+        /* Map Container */
+        .map-container {
+            width: 100%;
+            height: 300px;
+            border-radius: 4px;
+            overflow: hidden;
+            filter: grayscale(100%) invert(90%) contrast(90%); /* Dark Mode Map Hack */
+            border: 1px solid #333;
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* --- FOOTER (Simple) --- */
+        /* --- RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #050505;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+        }
+
+        :root {
+            --gold: #D4AF37;
+            --text-grey: #888888;
+        }
+
+        /* --- FOOTER CONTAINER --- */
+        footer {
+            background-color: #000; /* Pure Black */
+            border-top: 1px solid #222; /* Subtle top line */
+            padding: 5rem 5% 1rem; /* Top padding large, bottom small */
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- GRID LAYOUT --- */
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.5fr; /* First and Last columns wider */
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        /* --- HEADINGS --- */
+        .footer-col h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Small Gold Underline */
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 30px;
+            height: 2px;
+            background-color: var(--gold);
+        }
+
+        /* --- LINKS STYLE --- */
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--text-grey);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        /* Hover Effect: Slide Right & Turn Gold */
+        .footer-links a:hover {
+            color: var(--gold);
+            padding-left: 8px;
+        }
+
+        /* --- COLUMN 1: BRAND & SOCIAL --- */
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: block;
+            text-decoration: none;
+        }
+        .footer-logo span { color: var(--gold); }
+
+        .brand-desc {
+            color: var(--text-grey);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            max-width: 300px;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .social-icon:hover {
+            border-color: var(--gold);
+            background: var(--gold);
+            color: #000;
+            transform: translateY(-3px);
+        }
+
+        /* --- COLUMN 4: CONTACT & PAYMENT --- */
+        .contact-list {
+            list-style: none;
+        }
+
+        .contact-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: var(--text-grey);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .contact-list i {
+            color: var(--gold);
+            margin-top: 5px;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin-top: 2rem;
+            font-size: 2rem;
+            color: #333; /* Dark grey by default */
+        }
+
+        .payment-methods i {
+            transition: 0.3s;
+            cursor: default;
+        }
+
+        .payment-methods i:hover {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        /* --- FOOTER BOTTOM --- */
+        .footer-bottom {
+            border-top: 1px solid #111;
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .footer-bottom a {
+            color: #555;
+            text-decoration: none;
+            margin-left: 20px;
+            transition: 0.3s;
+        }
+        .footer-bottom a:hover { color: var(--gold); }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 992px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1fr; /* 2 columns on tablet */
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid {
+                grid-template-columns: 1fr; /* 1 column on mobile */
+                gap: 2.5rem;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-bottom a { margin: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="logo">LUMIÈRE<span>.</span></a>
+
+        <ul class="nav-links">
+            <li><a href="#home" onclick="closeMenu()">Home</a></li>
+            <li><a href="shop.html" onclick="closeMenu()">shop</a></li>
+            <li><a href="about.html" onclick="closeMenu()">about</a></li>
+            <li><a href="#story" onclick="closeMenu()">Our Story</a></li>
+            <li><a href="contact.html" onclick="closeMenu()">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass" title="Search"></i>
+            <i class="fa-regular fa-user" title="Account"></i>
+            <div class="cart-icon">
+                <i class="fa-solid fa-bag-shopping" title="Cart"></i>
+                <span class="cart-count">2</span>
+            </div>
+        </div>
+
+        <div class="hamburger" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </nav>
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <h1>Get in Touch</h1>
+        <p>We would love to hear from you. Visit our boutique or send us a message.</p>
+    </section>
+
+    <!-- CONTACT CONTENT -->
+    <div class="contact-container">
+        
+        <!-- LEFT: FORM -->
+        <div class="contact-form-wrapper">
+            <form onsubmit="event.preventDefault(); alert('Message Sent Successfully!');">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="john@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <select class="form-input" style="cursor:pointer;">
+                        <option>General Inquiry</option>
+                        <option>Product Question</option>
+                        <option>Custom Order</option>
+                        <option>Appointment Booking</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-textarea" placeholder="How can we help you?" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+
+        <!-- RIGHT: INFO & MAP -->
+        <div class="info-wrapper">
+            
+            <!-- Info 1 -->
+            <div class="info-card">
+                <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div class="info-text">
+                    <h4>Visit Our Atelier</h4>
+                    <p>123 Luxury Lane, Diamond District,<br>New York, NY 10012</p>
+                </div>
+            </div>
+
+            <!-- Info 2 -->
+            <div class="info-card">
+                <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                <div class="info-text">
+                    <h4>Email Us</h4>
+                    <p>concierge@lumiere.com<br>support@lumiere.com</p>
+                </div>
+            </div>
+
+            <!-- Info 3 -->
+            <div class="info-card">
+                <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+                <div class="info-text">
+                    <h4>Call Us</h4>
+                    <p>Mon-Sat: 10am - 7pm EST<br>+1 (800) 555-0199</p>
+                </div>
+            </div>
+
+            <!-- MAP -->
+            <div class="map-container">
+                <!-- Google Maps Embed (Placeholder Location) -->
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes%20Square!5e0!3m2!1sen!2sus!4v1620000000000!5m2!1sen!2sus" 
+                    allowfullscreen="" 
+                    loading="lazy">
+                </iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+                
+                <!-- Column 1: About Brand -->
+                <div class="footer-col">
+                    <a href="#" class="footer-logo">LUMIÈRE<span>.</span></a>
+                    <p class="brand-desc">
+                        Defining luxury through timeless design and exceptional craftsmanship. We create memories that last forever.
+                    </p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-pinterest-p"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                        <li><a href="#">Engagement Rings</a></li>
+                        <li><a href="#">Wedding Bands</a></li>
+                        <li><a href="#">Necklaces</a></li>
+                        <li><a href="#">Earrings</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Company -->
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                        <li><a href="#">Store Locator</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Contact & Payment -->
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-list">
+                        <li>
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>123 Luxury Lane,<br>Diamond District, NY 10012</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-phone"></i>
+                            <span>+1 (800) 555-0199</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>concierge@lumiere.com</span>
+                        </li>
+                    </ul>
+
+                    <!-- Payment Icons -->
+                    <div class="payment-methods">
+                        <i class="fa-brands fa-cc-visa" title="Visa"></i>
+                        <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>
+                        <i class="fa-brands fa-cc-amex" title="Amex"></i>
+                        <i class="fa-brands fa-cc-paypal" title="PayPal"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="footer-bottom">
+                <p>&copy; 2023 Lumière Jewellers. All Rights Reserved.</p>
+                <div>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Settings</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+    </script>
+</body>
+</html>

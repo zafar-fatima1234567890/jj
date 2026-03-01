@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE | Luxury Jewellery</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Poppins', sans-serif;
+            padding-top: 80px; 
+            color: #fff;
+            overflow-x: hidden; /* Mobile side scroll hatane ke liye */
+        }
+
+        :root {
+            --gold: #D4AF37;
+            --gold-hover: #b5952f;
+        }
+
+        /* --- NAVBAR STYLES --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000; 
+            transition: all 0.4s ease;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .navbar.scrolled {
+            padding: 1rem 5%;
+            background: #000000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        /* --- LOGO --- */
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            z-index: 1002; /* Logo ko menu ke upar rakhne ke liye */
+        }
+        .logo span { color: #D4AF37; }
+
+        /* --- NAVIGATION LINKS --- */
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 400;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -5px;
+            left: 0;
+            background-color: #D4AF37;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links li a:hover { color: #D4AF37; }
+        .nav-links li a:hover::after { width: 100%; }
+
+        /* --- ICONS --- */
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            z-index: 1002;
+        }
+
+        .nav-icons i {
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .nav-icons i:hover { color: #D4AF37; }
+
+        .cart-icon { position: relative; }
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #D4AF37;
+            color: #000;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        /* --- HAMBURGER MENU (Mobile Default Hidden) --- */
+        .hamburger { display: none; cursor: pointer; z-index: 1003; }
+        .bar {
+            display: block;
+            width: 25px;
+            height: 2px;
+            margin: 5px auto;
+            background-color: #fff;
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #050505;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            animation: zoomEffect 8s infinite alternate;
+        }
+
+        @keyframes zoomEffect {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.9));
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: #ffffff;
+            max-width: 800px;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+
+        .hero-content.animate { opacity: 1; transform: translateY(0); }
+
+        .tagline {
+            font-size: 1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #D4AF37;
+            margin-bottom: 1rem;
+            display: block;
+            font-weight: 500;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        h1 span { font-style: italic; color: #D4AF37; }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: #cccccc;
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+        }
+
+        .btn-shop {
+            display: inline-block;
+            padding: 15px 40px;
+            background: transparent;
+            color: #D4AF37;
+            border: 2px solid #D4AF37;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+        }
+
+        .btn-shop:hover {
+            background: #D4AF37;
+            color: #000;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            display: flex;
+            gap: 15px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .dot.active { background-color: #D4AF37; border-color: #D4AF37; transform: scale(1.2); }
+
+        /* --- COLLECTIONS SECTION --- */
+        .collections-section { padding: 5rem 5%; max-width: 1400px; margin: 0 auto; }
+        
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+        .section-header h2::after {
+            content: ''; display: block; width: 60px; height: 2px;
+            background-color: #D4AF37; margin: 10px auto 0;
+        }
+        .section-header p { color: #aaa; font-size: 1rem; letter-spacing: 1px; margin-top: 10px; }
+
+        .collections-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .collection-card {
+            position: relative;
+            height: 450px;
+            overflow: hidden;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .collection-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .collection-card:hover img { transform: scale(1.15); }
+
+        .card-overlay {
+            position: absolute; bottom: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, transparent 100%);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 2.5rem;
+            transition: background 0.4s ease;
+        }
+
+        .collection-card:hover .card-overlay {
+            background: linear-gradient(to top, rgba(212, 175, 55, 0.9) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+        }
+
+        .card-content { transform: translateY(20px); transition: transform 0.4s ease; }
+        .collection-card:hover .card-content { transform: translateY(0); }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem; color: #fff; margin-bottom: 0.5rem;
+        }
+        .collection-card:hover .card-title { color: #000; }
+
+        .shop-link {
+            display: inline-flex; align-items: center; color: #D4AF37;
+            text-decoration: none; font-size: 0.9rem; text-transform: uppercase;
+            letter-spacing: 2px; font-weight: 500;
+            opacity: 0; transform: translateX(-10px);
+            transition: all 0.4s ease 0.1s;
+        }
+        .shop-link i { margin-left: 8px; font-size: 0.8rem; transition: transform 0.3s; }
+        .shop-link:hover i { transform: translateX(5px); }
+        .collection-card:hover .shop-link { opacity: 1; transform: translateX(0); color: #000; }
+
+        /* --- TRENDING SECTION (MASONRY) --- */
+        .trending-section { padding: 5rem 5%; max-width: 1400px; margin: 0 auto; }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            grid-auto-rows: 400px;
+            grid-auto-flow: dense;
+        }
+
+        .product-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Grid Spans */
+        .card-tall { grid-row: span 2; }
+        .card-wide { grid-column: span 2; }
+
+        .product-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.8s ease, filter 0.5s ease; display: block;
+        }
+
+        .product-card:hover img { transform: scale(1.1); filter: brightness(0.4); }
+
+        .card-content {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 2rem;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); z-index: 2;
+        }
+        .product-card:hover .card-content { opacity: 1; transform: translateY(0); }
+
+        .cat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; color: var(--gold); margin-bottom: 10px; }
+        .prod-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 5px; line-height: 1.2; }
+        .prod-price { font-size: 1.2rem; font-weight: 300; margin-bottom: 25px; color: #eee; }
+
+        .view-btn {
+            width: 50px; height: 50px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: #fff; transition: 0.3s;
+        }
+        .view-btn:hover { background: var(--gold); border-color: var(--gold); color: #000; }
+
+        .badge-float {
+            position: absolute; top: 20px; left: 20px;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+            color: #fff; padding: 5px 15px; font-size: 0.75rem;
+            text-transform: uppercase; letter-spacing: 1px; z-index: 3; border-left: 2px solid var(--gold);
+        }
+
+        /* --- BRAND STORY SECTION --- */
+        .brand-story-section { display: flex; flex-wrap: wrap; min-height: 80vh; }
+        
+        .story-content {
+            flex: 1; min-width: 350px; padding: 5rem 10% 5rem 5%;
+            display: flex; flex-direction: column; justify-content: center; position: relative;
+        }
+        .story-content::before {
+            content: ''; position: absolute; top: 0; right: 0;
+            width: 1px; height: 100px; background: var(--gold);
+        }
+        .section-subtitle { color: var(--gold); text-transform: uppercase; letter-spacing: 3px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; display: block; }
+        .story-content h2 { font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 2rem; line-height: 1.2; }
+        .story-content p { color: #aaa; margin-bottom: 1.5rem; font-weight: 300; }
+        .story-btn {
+            align-self: flex-start; padding: 12px 30px; border: 1px solid var(--gold);
+            color: var(--gold); text-decoration: none; text-transform: uppercase;
+            font-size: 0.8rem; letter-spacing: 2px; transition: 0.3s; margin-top: 1rem;
+        }
+        .story-btn:hover { background: var(--gold); color: #000; }
+
+        .story-image {
+            flex: 1; min-width: 350px;
+            background-image: url('https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=1000&q=80');
+            background-size: cover; background-position: center; background-attachment: fixed; min-height: 500px;
+        }
+
+        /* --- FEATURES SECTION --- */
+        .features-section { padding: 5rem 5%; background-color: #080808; text-align: center; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        
+        .feature-item { padding: 2rem; transition: 0.3s; border: 1px solid transparent; }
+        .feature-item:hover { border-color: rgba(212, 175, 55, 0.3); background: rgba(255,255,255,0.02); }
+        
+        .icon-box {
+            width: 70px; height: 70px; margin: 0 auto 1.5rem; border: 1px solid var(--gold);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: var(--gold); font-size: 1.5rem; transition: 0.4s;
+        }
+        .feature-item:hover .icon-box { background: var(--gold); color: #000; transform: rotateY(180deg); }
+        .feature-item h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 1rem; }
+        .feature-item p { color: #888; font-size: 0.95rem; line-height: 1.6; }
+
+        /* --- NEWSLETTER --- */
+        .newsletter-section {
+            position: relative; padding: 6rem 5%; display: flex; justify-content: center; align-items: center;
+            min-height: 70vh; overflow: hidden;
+            background-image: url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        .newsletter-section::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75); z-index: 1;
+        }
+        .newsletter-card {
+            position: relative; z-index: 2; width: 100%; max-width: 600px; padding: 4rem 3rem;
+            text-align: center; background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); border-radius: 12px;
+        }
+        .border-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+        .border-svg rect {
+            fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 400; stroke-dashoffset: 0;
+            x: 10; y: 10; width: calc(100% - 20px); height: calc(100% - 20px); rx: 8px;
+            animation: drawLine 6s linear infinite; filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+        }
+        @keyframes drawLine { 0% { stroke-dashoffset: 800; } 100% { stroke-dashoffset: 0; } }
+        
+        .tag { font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 3px; margin-bottom: 1rem; display: block; font-weight: 600; }
+        .newsletter-card h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 1rem; line-height: 1.2; }
+        .newsletter-card p { color: #ccc; margin-bottom: 2.5rem; font-size: 1rem; line-height: 1.6; }
+        
+        .newsletter-form { display: flex; flex-direction: column; gap: 15px; position: relative; z-index: 4; }
+        .input-group { position: relative; display: flex; }
+        .newsletter-input {
+            width: 100%; padding: 18px 20px; background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; font-size: 1rem; outline: none; transition: 0.3s;
+        }
+        .newsletter-input:focus { border-color: var(--gold); background: rgba(0, 0, 0, 0.6); }
+        .newsletter-input::placeholder { color: #777; }
+        .newsletter-btn {
+            padding: 18px; background: var(--gold); color: #000; border: none;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .newsletter-btn:hover { background: #fff; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+
+        /* --- FOOTER --- */
+        footer { background-color: #000; border-top: 1px solid #222; padding: 5rem 5% 1rem; }
+        .footer-container { max-width: 1400px; margin: 0 auto; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.5fr; gap: 3rem; margin-bottom: 4rem; }
+        
+        .footer-col h4 {
+            font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #fff; margin-bottom: 1.5rem;
+            position: relative; display: inline-block;
+        }
+        .footer-col h4::after {
+            content: ''; position: absolute; left: 0; bottom: -5px; width: 30px; height: 2px; background-color: var(--gold);
+        }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a {
+            text-decoration: none; color: #888888; font-size: 0.9rem; transition: all 0.3s ease; display: inline-block;
+        }
+        .footer-links a:hover { color: var(--gold); padding-left: 8px; }
+
+        .footer-logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: #fff; margin-bottom: 1rem; display: block; text-decoration: none; }
+        .footer-logo span { color: var(--gold); }
+        .brand-desc { color: #888888; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 300px; }
+        .social-icons { display: flex; gap: 15px; }
+        .social-icon {
+            width: 40px; height: 40px; border: 1px solid #333; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; transition: 0.3s;
+        }
+        .social-icon:hover { border-color: var(--gold); background: var(--gold); color: #000; transform: translateY(-3px); }
+        
+        .contact-list { list-style: none; }
+        .contact-list li { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; color: #888888; font-size: 0.9rem; line-height: 1.5; }
+        .contact-list i { color: var(--gold); margin-top: 5px; }
+        .payment-methods { display: flex; gap: 15px; margin-top: 2rem; font-size: 2rem; color: #333; }
+        .payment-methods i { transition: 0.3s; cursor: default; }
+        .payment-methods i:hover { color: var(--gold); text-shadow: 0 0 10px rgba(212, 175, 55, 0.4); }
+        
+        .footer-bottom {
+            border-top: 1px solid #111; padding-top: 1.5rem; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: #555;
+        }
+        .footer-bottom a { color: #555; text-decoration: none; margin-left: 20px; transition: 0.3s; }
+        .footer-bottom a:hover { color: var(--gold); }
+
+
+        /* =========================================
+           MOBILE RESPONSIVE CSS (MAX-WIDTH 768PX)
+           ========================================= */
+        @media (max-width: 768px) {
+            
+            /* --- Navbar Mobile Fixes --- */
+            .hamburger { display: block; z-index: 1003; } /* Ensure hamburger is clickable */
+            
+            .nav-links {
+                position: fixed; left: -100%; top: 0; flex-direction: column;
+                background-color: #000; width: 100%; height: 100vh;
+                justify-content: center; align-items: center; transition: 0.3s ease;
+                z-index: 1001; /* Behind hamburger, above content */
+                padding-top: 60px; /* Space for visual balance */
+            }
+            .nav-links.active { left: 0; }
+            
+            /* Staggered Animation for Menu Items */
+            .nav-links li { opacity: 0; margin: 1rem 0; }
+            .nav-links.active li { opacity: 1; transition: opacity 0.5s ease 0.2s; }
+            
+            /* Hamburger to X Animation */
+            .hamburger.active .bar:nth-child(2) { opacity: 0; }
+            .hamburger.active .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+            .hamburger.active .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+            
+            /* Hide Icons on Mobile for Cleanliness */
+            .nav-icons { display: none; }
+
+            /* --- Hero Section Mobile --- */
+            h1 { font-size: 2.2rem !important; } /* Smaller Heading */
+            .tagline { font-size: 0.8rem; letter-spacing: 2px; }
+            .hero-content { padding: 0 20px; }
+            .btn-shop { padding: 12px 30px; font-size: 0.8rem; width: 100%; text-align: center; }
+            .slider-dots { bottom: 30px; gap: 10px; }
+            .dot { width: 10px; height: 10px; }
+
+            /* --- Collections Mobile --- */
+            .collections-grid { grid-template-columns: 1fr !important; gap: 20px; } /* 1 Column */
+            .collection-card { height: 350px; } /* Reduced Height */
+            .section-header h2 { font-size: 2rem; }
+            .section-header p { font-size: 0.9rem; }
+
+            /* --- Trending Masonry Mobile --- */
+            .trending-section { padding: 3rem 5%; }
+            .section-header h2 { font-size: 2rem; }
+            
+            .products-grid {
+                grid-template-columns: 1fr !important; /* Force 1 Column */
+                grid-auto-rows: 300px !important; /* Shorter rows */
+            }
+            
+            /* Reset Spans for Mobile (Prevents breaking layout) */
+            .card-tall { grid-row: span 1 !important; }
+            .card-wide { grid-column: span 1 !important; }
+
+            .prod-title { font-size: 1.4rem; }
+            .badge-float { font-size: 0.65rem; padding: 4px 10px; }
+
+            /* --- Brand Story Mobile --- */
+            .brand-story-section { flex-direction: column; }
+            .story-content { padding: 3rem 5%; min-height: auto; }
+            .story-content h2 { font-size: 2rem; }
+            .story-content::before { display: none; } /* Hide decorative line */
+            .story-image { height: 300px; min-height: 300px; background-attachment: scroll; /* Disable parallax on mobile */ }
+
+            /* --- Features Mobile --- */
+            .features-section { padding: 3rem 5%; }
+            .features-grid { gap: 20px; }
+            .icon-box { width: 50px; height: 50px; font-size: 1.2rem; }
+            .feature-item h3 { font-size: 1.2rem; }
+
+            /* --- Newsletter Mobile --- */
+            .newsletter-section { padding: 3rem 5%; min-height: auto; background-attachment: scroll; }
+            .newsletter-card { padding: 2.5rem 1.5rem; }
+            .newsletter-card h2 { font-size: 1.8rem; }
+            .newsletter-form { flex-direction: column; }
+            .newsletter-btn { margin-top: 10px; width: 100%; }
+
+            /* --- Footer Mobile --- */
+            footer { padding: 3rem 5% 1rem; }
+            .footer-grid { grid-template-columns: 1fr !important; gap: 2.5rem; text-align: center; }
+            
+            .footer-col h4::after { left: 50%; transform: translateX(-50%); } /* Center underline */
+            .social-icons { justify-content: center; }
+            .contact-list li { flex-direction: column; align-items: center; text-align: center; }
+            .payment-methods { justify-content: center; }
+            
+            .footer-bottom { flex-direction: column; text-align: center; gap: 15px; }
+            .footer-bottom a { margin: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="logo">LUMIÈRE<span>.</span></a>
+
+        <ul class="nav-links">
+            <li><a href="#home" onclick="closeMenu()">Home</a></li>
+            <li><a href="shop.html" onclick="closeMenu()">shop</a></li>
+            <li><a href="about.html" onclick="closeMenu()">about</a></li>
+            <li><a href="#story" onclick="closeMenu()">Our Story</a></li>
+            <li><a href="contact.html" onclick="closeMenu()">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass" title="Search"></i>
+            <i class="fa-regular fa-user" title="Account"></i>
+            <div class="cart-icon">
+                <i class="fa-solid fa-bag-shopping" title="Cart"></i>
+                <span class="cart-count">2</span>
+            </div>
+        </div>
+
+        <div class="hamburger" id="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="home">
+        <!-- Slide 1 -->
+        <div class="slide active" style="background-image: url('luxury-shine-diamonds-digital-art.jpg');"></div>
+        <!-- Slide 2 -->
+        <div class="slide" style="background-image: url('shiny-jewelry-crystal-platinum-gold-gemstone-drops-generated-by-ai.jpg');"></div>
+        <!-- Slide 3 -->
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1611591437281-460bfbe1220a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');"></div>
+
+        <div class="overlay"></div>
+
+        <div class="hero-content" id="hero-text">
+            <span class="tagline">New Collection 2023</span>
+            <h1>Timeless <span>Elegance</span></h1>
+            <p class="subtitle">Discover the art of perfection with our handcrafted diamond masterpieces.</p>
+            <a href="#" class="btn-shop">Shop Now</a>
+        </div>
+
+        <div class="slider-dots" id="dots-container"></div>
+    </section>
+
+    <!-- COLLECTIONS SECTION -->
+    <section class="collections-section" id="collections">
+        <div class="section-header">
+            <h2>Featured Collections</h2>
+            <p>Curated pieces for every occasion</p>
+        </div>
+
+        <div class="collections-grid">
+            <!-- 1. RINGS -->
+            <div class="collection-card">
+                <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80" alt="Rings Collection">
+                <div class="card-overlay">
+                    <div class="card-content">
+                        <h3 class="card-title">Rings</h3>
+                        <a href="#" class="shop-link">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. NECKLACES -->
+            <div class="collection-card">
+                <img src="shiny-jewelry-crystal-platinum-gold-gemstone-drops-generated-by-ai.jpg" alt="Necklaces Collection">
+                <div class="card-overlay">
+                    <div class="card-content">
+                        <h3 class="card-title">Necklaces</h3>
+                        <a href="#" class="shop-link">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. EARRINGS -->
+            <div class="collection-card">
+                <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80" alt="Earrings Collection">
+                <div class="card-overlay">
+                    <div class="card-content">
+                        <h3 class="card-title">Earrings</h3>
+                        <a href="#" class="shop-link">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. BRACELETS -->
+            <div class="collection-card">
+                <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=800&q=80" alt="Bracelets Collection">
+                <div class="card-overlay">
+                    <div class="card-content">
+                        <h3 class="card-title">Bracelets</h3>
+                        <a href="#" class="shop-link">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRENDING SECTION -->
+    <section class="trending-section">
+        <div class="section-header">
+            <h2>Curated <span>Collection</span></h2>
+        </div>
+
+        <div class="products-grid">
+            <!-- Standard Card -->
+            <div class="product-card">
+                <span class="badge-float">Bestseller</span>
+                <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80" alt="Ring">
+                <div class="card-content">
+                    <span class="cat-label">Rings</span>
+                    <h3 class="prod-title">Eternity Band</h3>
+                    <div class="prod-price">$1,250</div>
+                    <div class="view-btn"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+            </div>
+
+            <!-- Standard Card -->
+            <div class="product-card">
+                <span class="badge-float">Bestseller</span>
+                <img src="luxury-jewellery-display.jpg" alt="Ring">
+                <div class="card-content">
+                    <span class="cat-label">Rings</span>
+                    <h3 class="prod-title">Royal Signet</h3>
+                    <div class="prod-price">$1,800</div>
+                    <div class="view-btn"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+            </div>
+
+            <!-- TALL Card -->
+            <div class="product-card card-tall">
+                <img src="luxury-shine-diamonds-digital-art (1).jpg" alt="Necklace">
+                <div class="card-content">
+                    <span class="cat-label">Necklaces</span>
+                    <h3 class="prod-title">Sapphire Dream</h3>
+                    <div class="prod-price">$2,400</div>
+                    <div class="view-btn"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+            </div>
+
+            <!-- Standard Card -->
+            <div class="product-card">
+                <span class="badge-float">New</span>
+                <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80" alt="Earrings">
+                <div class="card-content">
+                    <span class="cat-label">Earrings</span>
+                    <h3 class="prod-title">Pearl Drops</h3>
+                    <div class="prod-price">$450</div>
+                    <div class="view-btn"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+            </div>
+
+            <!-- WIDE Card -->
+            <div class="product-card card-wide">
+                <span class="badge-float">Exclusive</span>
+                <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1000&q=80" alt="Bracelet Set">
+                <div class="card-content">
+                    <span class="cat-label">Bracelets</span>
+                    <h3 class="prod-title">Gold Bangle Set</h3>
+                    <div class="prod-price">$1,800</div>
+                    <div class="view-btn"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+            </div>
+
+            <!-- Standard Card -->
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=600&q=80" alt="Watch">
+                <div class="card-content">
+                    <span class="cat-label">Accessories</span>
+                    <h3 class="prod-title">Luxury Time</h3>
+                    <div class="prod-price">$5,000</div>
+                    <div class="view-btn"><i class="fa-solid fa-arrow-right"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BRAND STORY SECTION -->
+    <section class="brand-story-section" id="story">
+        <div class="story-content">
+            <span class="section-subtitle">Since 1985</span>
+            <h2>Crafting Timeless <br>Elegance</h2>
+            <p>At Lumière, we believe that jewellery is more than just an accessory—it is a memory frozen in gold and stone.</p>
+            <p>Our master artisans blend traditional techniques with modern design to create masterpieces that are not just worn, but cherished for a lifetime.</p>
+            <a href="#" class="story-btn">Read Our Full Story</a>
+        </div>
+        <div class="story-image"></div>
+    </section>
+
+    <!-- WHY CHOOSE US SECTION -->
+    <section class="features-section" id="why-choose-us">
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-box"><i class="fa-solid fa-gem"></i></div>
+                <h3>Ethically Sourced</h3>
+                <p>We guarantee that all our gemstones are conflict-free and sourced from responsible mines.</p>
+            </div>
+            <div class="feature-item">
+                <div class="icon-box"><i class="fa-solid fa-hands-holding-circle"></i></div>
+                <h3>Handcrafted Art</h3>
+                <p>Every piece is meticulously handcrafted by skilled artisans with decades of experience.</p>
+            </div>
+            <div class="feature-item">
+                <div class="icon-box"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Lifetime Warranty</h3>
+                <p>We stand by our quality. Enjoy free lifetime cleaning and repair services.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWSLETTER SECTION -->
+    <section class="newsletter-section">
+        <div class="newsletter-card">
+            <svg class="border-svg"><rect width="100%" height="100%"></rect></svg>
+            <span class="tag">Exclusive Offer</span>
+            <h2>Unlock 15% Off</h2>
+            <p>Join the Lumière inner circle. Be the first to see new collections.</p>
+            <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Welcome to the family!');">
+                <div class="input-group">
+                    <input type="email" class="newsletter-input" placeholder="Enter your email address" required>
+                </div>
+                <button type="submit" class="newsletter-btn">Subscribe</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="contact">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="#" class="footer-logo">LUMIÈRE<span>.</span></a>
+                    <p class="brand-desc">Defining luxury through timeless design and exceptional craftsmanship.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fa-brands fa-pinterest-p"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                        <li><a href="#">Engagement Rings</a></li>
+                        <li><a href="#">Necklaces</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                        <li><a href="#">Store Locator</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-list">
+                        <li><i class="fa-solid fa-location-dot"></i><span>123 Luxury Lane, NY</span></li>
+                        <li><i class="fa-solid fa-phone"></i><span>+1 (800) 555-0199</span></li>
+                        <li><i class="fa-solid fa-envelope"></i><span>concierge@lumiere.com</span></li>
+                    </ul>
+                    <div class="payment-methods">
+                        <i class="fa-brands fa-cc-visa"></i>
+                        <i class="fa-brands fa-cc-mastercard"></i>
+                        <i class="fa-brands fa-cc-paypal"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Lumière Jewellers. All Rights Reserved.</p>
+                <div>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Mobile Menu Logic
+        const hamburger = document.getElementById("hamburger");
+        const navLinks = document.querySelector(".nav-links");
+        const navbar = document.querySelector(".navbar");
+
+        function toggleMenu() {
+            hamburger.classList.toggle("active");
+            navLinks.classList.toggle("active");
+        }
+
+        function closeMenu() {
+            hamburger.classList.remove("active");
+            navLinks.classList.remove("active");
+        }
+
+        hamburger.addEventListener("click", toggleMenu);
+
+        // Navbar Scroll Effect
+        window.addEventListener("scroll", () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add("scrolled");
+            } else {
+                navbar.classList.remove("scrolled");
+            }
+        });
+
+        // Hero Slider Logic
+        const slidesData = [
+            { tagline: "New Collection 2023", title: "Timeless <span>Elegance</span>", subtitle: "Discover the art of perfection with our handcrafted diamond masterpieces." },
+            { tagline: "The Royal Edit", title: "Pure Gold <span>Heritage</span>", subtitle: "Experience the luxury of 24K gold jewellery designed for royalty." },
+            { tagline: "Forever Yours", title: "Engagement <span>Rings</span>", subtitle: "Find the perfect symbol to begin your forever journey." }
+        ];
+
+        const slides = document.querySelectorAll('.slide');
+        const heroText = document.getElementById('hero-text');
+        const dotsContainer = document.getElementById('dots-container');
+        let currentSlide = 0;
+        const slideInterval = 5000;
+
+        // Initialize Dots
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if(index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(index));
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function updateContent(index) {
+            heroText.classList.remove('animate');
+            setTimeout(() => {
+                const data = slidesData[index];
+                heroText.querySelector('.tagline').innerText = data.tagline;
+                heroText.querySelector('h1').innerHTML = data.title;
+                heroText.querySelector('.subtitle').innerText = data.subtitle;
+                heroText.classList.add('animate');
+            }, 500);
+        }
+
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+            updateContent(currentSlide);
+        }
+
+        function nextSlide() {
+            let nextIndex = (currentSlide + 1) % slides.length;
+            goToSlide(nextIndex);
+        }
+
+        let slideTimer = setInterval(nextSlide, slideInterval);
+        setTimeout(() => heroText.classList.add('animate'), 100);
+    </script>
+</body>
+</html>
